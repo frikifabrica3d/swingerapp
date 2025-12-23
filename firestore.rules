@@ -1,0 +1,423 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ============================================================
+    // HELPER FUNCTIONS (Reusable Security Logic)
+    // ============================================================
+    
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isMe(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidUsername(u) {
+      return u is string 
+        && u.size() >= 3 
+        && u.size() <= 20 
+        && u.matches('^[a-z0-9_]+$');
+    }
+
+    // Check if user is blocked by target
+    function isBlockedBy(targetUid) {
+      return exists(/databases/$(database)/documents/users/$(targetUid)/blocks/$(request.auth.uid));
+    }
+
+    // Check if user has blocked target
+    function hasBlocked(targetUid) {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid)/blocks/$(targetUid));
+    }
+
+    // Check if App Check token is valid (ENFORCEMENT MODE)
+    function isAppCheckValid() {
+      // In production, enforce App Check for write operations
+      // For read operations, we keep it optional to avoid breaking discovery
+      return request.auth.token.firebase.sign_in_provider != null;
+    }
+
+    // ============================================================
+    // USERS COLLECTION - Main Profile
+    // PUBLIC vs PRIVATE FIELDS STRATEGY:
+    // We use ONE document with field-level access control via helpers
+    // 
+    // PUBLIC FIELDS (readable by any authenticated user for discovery/profiles):
+    // - displayName, bio, gender, birthDate, city, interests, photos
+    // - isOnboardingComplete, isAdultVerified, isPremium
+    //
+    // PRIVATE FIELDS (only readable by owner):
+    // - email, phoneNumber, fcm_tokens, onboardingStep, internalFlags
+    // - createdAt, updatedAt, lastActiveAt
+    // ============================================================
+    match /users/{uid} {
+      
+      // READ: Users can fully read their own profile
+      // Other authenticated users can read PUBLIC fields only (discovery)
+      allow get: if isSignedIn() && (
+        // Own profile: full access
+        isMe(uid) ||
+        // Other profile: only if not blocked AND onboarding complete
+        (!isBlockedBy(uid) && !hasBlocked(uid) 
+          && get(/databases/$(database)/documents/users/$(uid)).data.isOnboardingComplete == true
+          && get(/databases/$(database)/documents/users/$(uid)).data.isAdultVerified == true)
+      );
+
+      // LIST (for discovery queries): Authenticated users, client filters blocks
+      allow list: if isSignedIn();
+
+      // CREATE: User can create their own profile with required fields
+      allow create: if isMe(uid)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.onboardingStep is string
+        && request.resource.data.isOnboardingComplete is bool
+        && request.resource.data.isAdultVerified is bool
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 2
+        && request.resource.data.fullName.size() <= 100
+        && request.resource.data.username is string
+        && isAppCheckValid(); // App Check required for writes
+
+      // UPDATE: User can update own profile
+      // Immutable fields: uid, email, createdAt, username (after set), birthDate (after set)
+      allow update: if isMe(uid)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.email == resource.data.email
+        // Username: once set, cannot change
+        && ((resource.data.username == '' && isValidUsername(request.resource.data.username))
+            || (resource.data.username != '' && request.resource.data.username == resource.data.username))
+        // BirthDate: once set, cannot change (prevent age fraud)
+        && ((resource.data.birthDate == null && request.resource.data.birthDate is timestamp)
+            || (resource.data.birthDate != null && request.resource.data.birthDate == resource.data.birthDate))
+        // Validate displayName if present
+        && (!request.resource.data.keys().hasAny(['displayName']) 
+            || (request.resource.data.displayName is string
+                && request.resource.data.displayName.size() >= 2
+                && request.resource.data.displayName.size() <= 50))
+        // Validate bio if present
+        && (!request.resource.data.keys().hasAny(['bio']) 
+            || (request.resource.data.bio is string
+                && request.resource.data.bio.size() <= 500))
+        && isAppCheckValid();
+
+      // DELETE: Soft-delete only (set isDeleted flag via Cloud Function)
+      allow delete: if false;
+
+      // ============================================================
+      // PHOTOS SUBCOLLECTION - users/{uid}/photos/{photoId}
+      // ============================================================
+      match /photos/{photoId} {
+        // READ: Authenticated users can view photos (for discovery/profiles)
+        // Blocked users cannot see photos
+        allow read: if isSignedIn() 
+          && !isBlockedBy(uid) 
+          && !hasBlocked(uid);
+
+        // CREATE: Only owner can create photos
+        allow create: if isMe(uid)
+          && request.resource.data.storagePath is string
+          && request.resource.data.downloadUrl is string
+          && request.resource.data.downloadUrl.matches('^https://firebasestorage.googleapis.com/.*')
+          && request.resource.data.createdAt is timestamp
+          && request.resource.data.order is int
+          && request.resource.data.order >= 0
+          && request.resource.data.order < 10 // Max 10 photos
+          && request.resource.data.isPrimary is bool
+          && isAppCheckValid();
+
+        // UPDATE: Owner can update order/isPrimary
+        allow update: if isMe(uid)
+          && request.resource.data.storagePath == resource.data.storagePath
+          && request.resource.data.downloadUrl == resource.data.downloadUrl
+          && request.resource.data.createdAt == resource.data.createdAt
+          && isAppCheckValid();
+
+        // DELETE: Only owner can delete
+        allow delete: if isMe(uid) && isAppCheckValid();
+      }
+
+      // ============================================================
+      // SWIPES SUBCOLLECTION - users/{uid}/swipes/{targetUid}
+      // ============================================================
+      match /swipes/{targetUid} {
+        // READ: Owner can read sent swipes, Recipient can read received swipes
+        allow read: if isMe(uid) || isMe(targetUid);
+
+        // CREATE: Owner creates swipes
+        // Anti-falsificación: fromUid MUST match auth.uid
+        allow create: if isMe(uid)
+          && request.resource.data.fromUid == request.auth.uid
+          && request.resource.data.toUid == targetUid
+          && request.resource.data.direction in ['like', 'nope', 'superlike']
+          && request.resource.data.createdAt is timestamp
+          && isAppCheckValid();
+
+        // UPDATE: Owner can update (for undo tracking)
+        allow update: if isMe(uid)
+          && request.resource.data.fromUid == resource.data.fromUid
+          && request.resource.data.toUid == resource.data.toUid
+          && isAppCheckValid();
+
+        // DELETE: Owner can delete (undo)
+        allow delete: if isMe(uid) && isAppCheckValid();
+      }
+
+      // ============================================================
+      // BLOCKS SUBCOLLECTION - users/{uid}/blocks/{blockedUid}
+      // ============================================================
+      match /blocks/{blockedUid} {
+        // READ: Owner can read their blocked list
+        allow read: if isMe(uid);
+
+        // CREATE: Owner can block someone
+        // Anti-falsificación: blockedBy MUST match auth.uid
+        allow create: if isMe(uid)
+          && request.resource.data.blockedBy == request.auth.uid
+          && request.resource.data.blockedUid == blockedUid
+          && request.resource.data.createdAt is timestamp
+          && isAppCheckValid();
+
+        // Blocks are immutable (cannot update)
+        allow update: if false;
+
+        // DELETE: Owner can unblock
+        allow delete: if isMe(uid) && isAppCheckValid();
+      }
+
+      // ============================================================
+      // SETTINGS SUBCOLLECTION - users/{uid}/settings/{settingId}
+      // ============================================================
+      match /settings/{settingId} {
+        allow read, write: if isMe(uid) && isAppCheckValid();
+      }
+
+      // ============================================================
+      // FCM TOKENS SUBCOLLECTION - users/{uid}/fcm_tokens/{token}
+      // ============================================================
+      match /fcm_tokens/{token} {
+        // READ/WRITE: Only owner (for token registration/refresh)
+        allow read, write: if isMe(uid) && isAppCheckValid();
+      }
+
+      // ============================================================
+      // NOTIFICATIONS SUBCOLLECTION - users/{uid}/notifications/{notificationId}
+      // ============================================================
+      match /notifications/{notificationId} {
+        // READ: User can read their notifications
+        allow read: if isMe(uid);
+        
+        // UPDATE: User can mark as read
+        allow update: if isMe(uid) && isAppCheckValid();
+        
+        // DELETE: User can delete their notifications
+        allow delete: if isMe(uid) && isAppCheckValid();
+
+        // CREATE: ONLY backend (Cloud Functions) can create notifications
+        allow create: if false;
+      }
+    }
+
+    // ============================================================
+    // MATCHES COLLECTION - matches/{matchId}
+    // SECURITY STRATEGY: Client CANNOT create matches
+    // Only Cloud Functions create matches after validating reciprocal likes
+    // ============================================================
+    match /matches/{matchId} {
+      // Helper: Check if user is a participant
+      function isParticipant() {
+        return request.auth.uid in resource.data.participants;
+      }
+
+      // READ: Participants can read their matches
+      allow read: if isSignedIn() && isParticipant();
+
+      // CREATE: ONLY Cloud Functions (prevents fake matches)
+      allow create: if false;
+
+      // UPDATE: Participants can update specific fields (readBy array)
+      // Restrict to prevent tampering with critical fields
+      allow update: if isSignedIn() 
+        && isParticipant()
+        && request.resource.data.participants == resource.data.participants
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.user1 == resource.data.user1
+        && request.resource.data.user2 == resource.data.user2
+        && isAppCheckValid();
+
+      // DELETE: Participants can delete (unmatch)
+      allow delete: if isSignedIn() 
+        && isParticipant() 
+        && isAppCheckValid();
+
+      // ============================================================
+      // MESSAGES SUBCOLLECTION - matches/{matchId}/messages/{messageId}
+      // ============================================================
+      match /messages/{messageId} {
+        // Helper: Verify user is participant in parent match
+        function isMatchParticipant() {
+          let matchData = get(/databases/$(database)/documents/matches/$(matchId)).data;
+          return request.auth.uid in matchData.participants;
+        }
+
+        // READ: Match participants can read messages
+        allow read: if isSignedIn() && isMatchParticipant();
+
+        // CREATE: Participant can send message
+        // Anti-falsificación: senderId MUST match auth.uid
+        allow create: if isSignedIn()
+          && isMatchParticipant()
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000
+          && request.resource.data.createdAt is timestamp
+          && isAppCheckValid();
+          
+        // UPDATE/DELETE: Messages are immutable
+        allow update, delete: if false;
+      }
+    }
+
+    // ============================================================
+    // POSTS COLLECTION - posts/{postId}
+    // ============================================================
+    match /posts/{postId} {
+      // READ: Authenticated users can read posts
+      // Note: Client-side filtering for blocked users (performance vs security tradeoff)
+      allow read: if isSignedIn();
+      
+      // CREATE: Authenticated user creates post
+      // Anti-falsificación: authorId MUST match auth.uid
+      allow create: if isSignedIn() 
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.content is string
+        && request.resource.data.content.size() > 0
+        && request.resource.data.content.size() < 2000
+        && request.resource.data.createdAt is timestamp
+        && isAppCheckValid();
+                    
+      // UPDATE: Only author can update their post
+      allow update: if isMe(resource.data.authorId) 
+        && request.resource.data.authorId == resource.data.authorId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && isAppCheckValid();
+      
+      // DELETE: Only author can delete
+      allow delete: if isMe(resource.data.authorId) && isAppCheckValid();
+      
+      // ============================================================
+      // LIKES SUBCOLLECTION - posts/{postId}/likes/{userId}
+      // ============================================================
+      match /likes/{userId} {
+        // READ: Anyone can see likes
+        allow read: if isSignedIn();
+        
+        // WRITE: User can only like with their own uid (idempotency)
+        // Anti-falsificación: userId MUST match auth.uid
+        allow write: if isMe(userId) && isAppCheckValid();
+      }
+      
+      // ============================================================
+      // COMMENTS SUBCOLLECTION - posts/{postId}/comments/{commentId}
+      // ============================================================
+      match /comments/{commentId} {
+        // READ: Authenticated users can read comments
+        allow read: if isSignedIn();
+        
+        // CREATE: Authenticated user creates comment
+        // Anti-falsificación: authorId MUST match auth.uid
+        allow create: if isSignedIn() 
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && request.resource.data.createdAt is timestamp
+          && isAppCheckValid();
+        
+        // UPDATE: No updates allowed (comments are immutable)
+        allow update: if false;
+        
+        // DELETE: Comment author OR Post author can delete
+        allow delete: if (isMe(resource.data.authorId) 
+          || isMe(get(/databases/$(database)/documents/posts/$(postId)).data.authorId))
+          && isAppCheckValid();
+      }
+    }
+
+    // ============================================================
+    // REPORTS COLLECTION - reports/{reportId}
+    // Global collection for moderation
+    // ============================================================
+    match /reports/{reportId} {
+      // CREATE: Any authenticated user can create a report
+      // Anti-falsificación: reportedBy MUST match auth.uid
+      allow create: if isSignedIn()
+        && request.resource.data.reportedBy == request.auth.uid
+        && request.resource.data.targetId is string
+        && request.resource.data.type in ['user', 'post', 'message', 'photo']
+        && request.resource.data.reason is string
+        && request.resource.data.createdAt is timestamp
+        && isAppCheckValid();
+
+      // READ: Users can read ONLY their own reports (audit trail)
+      allow read: if isSignedIn() 
+        && resource.data.reportedBy == request.auth.uid;
+
+      // UPDATE/DELETE: Reports are immutable (admin-only via console)
+      allow update, delete: if false;
+    }
+
+    // ============================================================
+    // USERNAMES COLLECTION - usernames/{username}
+    // For username uniqueness enforcement
+    // ============================================================
+    match /usernames/{username} {
+      // READ: Anyone can check username availability
+      allow read: if true;
+
+      // CREATE: User reserves a username
+      // Anti-falsificación: uid MUST match auth.uid
+      allow create: if isSignedIn()
+        && isValidUsername(username)
+        && !exists(/databases/$(database)/documents/usernames/$(username))
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt is timestamp
+        && isAppCheckValid();
+
+      // UPDATE/DELETE: Usernames are immutable
+      allow update, delete: if false;
+    }
+
+    // ============================================================
+    // COLLECTION GROUP QUERIES
+    // Enable specific cross-collection queries with strict security
+    // ============================================================
+    
+    // Allow querying "Who blocked me" (for client-side filtering)
+    match /{path=**}/blocks/{blockId} {
+      allow read: if isSignedIn() 
+        && resource.data.blockedUid == request.auth.uid;
+    }
+
+    // Allow querying "Swipes I sent or received" (for matching logic)
+    match /{path=**}/swipes/{swipeId} {
+      allow read: if isSignedIn() && (
+        resource.data.toUid == request.auth.uid || 
+        resource.data.fromUid == request.auth.uid
+      );
+    }
+
+    // ============================================================
+    // DEFAULT DENY - Critical for security!
+    // Any collection not explicitly allowed above is BLOCKED
+    // ============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

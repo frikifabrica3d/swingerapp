@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find \"c:\\\\Users\\\\Seijaku\\\\Desktop\\\\Programacion\\\\swingerapp\\\\swingerapp\\\\lib\\\\shared\" -name \"*.dart\" -type f -exec sh -c 'echo \"\"$\\(wc -l < \"\"$1\"\"\\) $1\"\"' _ {} ;)",
+      "Bash(find \"c:\\\\Users\\\\Seijaku\\\\Desktop\\\\Programacion\\\\swingerapp\\\\swingerapp\\\\lib\\\\core\" -name \"*.dart\" -type f -exec sh -c 'echo \"\"$\\(wc -l < \"\"$1\"\"\\) $1\"\"' _ {} ;)",
+      "Bash(find \"c:\\\\Users\\\\Seijaku\\\\Desktop\\\\Programacion\\\\swingerapp\\\\swingerapp\\\\lib\\\\app\" -name \"*.dart\" -type f -exec sh -c 'echo \"\"$\\(wc -l < \"\"$1\"\"\\) $1\"\"' _ {} ;)",
+      "Bash(done)",
+      "Bash(find:*)"
+    ]
+  }
+}

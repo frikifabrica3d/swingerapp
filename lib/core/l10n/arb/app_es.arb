@@ -1,0 +1,193 @@
+{
+  "@@locale": "es",
+  
+  "appName": "SwingerApp",
+  "@appName": {
+    "description": "Nombre de la aplicación"
+  },
+
+  "common_ok": "Aceptar",
+  "common_cancel": "Cancelar",
+  "common_save": "Guardar",
+  "common_delete": "Eliminar",
+  "common_edit": "Editar",
+  "common_close": "Cerrar",
+  "common_retry": "Reintentar",
+  "common_loading": "Cargando...",
+  "common_error": "Error",
+  "common_success": "Éxito",
+  "common_yes": "Sí",
+  "common_no": "No",
+  "common_continue": "Continuar",
+  "common_back": "Volver",
+
+  "profile_title": "Perfil",
+  "profile_myProfile": "Mi Perfil",
+  "profile_editProfile": "Editar Perfil",
+  "profile_viewProfile": "Ver Perfil",
+  "profile_bio": "Biografía",
+  "profile_photos": "Fotos",
+  "profile_noBio": "Sin biografía",
+  "profile_noPhotos": "Aún no tienes fotos",
+  "profile_addPhoto": "Añadir Foto",
+  "profile_changeAvatar": "Cambiar Avatar",
+  "profile_deleteAvatar": "Eliminar Avatar",
+  "profile_maxPhotosReached": "Máximo 6 fotos permitidas",
+  "profile_photoUploading": "Subiendo foto...",
+  "profile_photoDeleted": "Foto eliminada",
+  "profile_photoUpdated": "Foto actualizada",
+  "profile_confirmDelete": "¿Eliminar esta foto?",
+  "profile_confirmDeleteAvatar": "¿Eliminar tu foto de perfil?",
+  "profile_deleteConfirmMessage": "Esta acción no se puede deshacer",
+  "profile_avatarUpdated": "Avatar actualizado correctamente",
+  "profile_setPrimary": "Establecer como principal",
+  "profile_primaryPhoto": "Foto principal",
+  "profile_reorderPhotos": "Reordenar fotos",
+  "profile_photoOptions": "Opciones de foto",
+  
+  "profile_error_uploadFailed": "Error al subir la foto",
+  "profile_error_deleteFailed": "Error al eliminar la foto",
+  "profile_error_invalidImage": "Imagen no válida",
+  "profile_error_imageTooLarge": "La imagen es demasiado grande (máximo 5MB)",
+  "profile_error_permissionDenied": "Permiso de cámara/galería denegado",
+  "profile_error_noImageSelected": "No se seleccionó ninguna imagen",
+  "profile_error_genericError": "Error al procesar la foto",
+
+  "profile_pickImageSource": "Seleccionar origen",
+  "profile_pickFromCamera": "Tomar foto",
+  "profile_pickFromGallery": "Elegir de galería",
+  "profile_permissions_camera": "Necesitamos acceso a tu cámara",
+  "profile_permissions_photos": "Necesitamos acceso a tus fotos",
+  "profile_permissions_openSettings": "Abrir Configuración",
+
+  "profile_stats_followers": "Seguidores",
+  "profile_stats_following": "Siguiendo",
+  "profile_stats_posts": "Publicaciones",
+
+  "profile_button_follow": "Seguir",
+  "profile_button_following": "Siguiendo",
+  "profile_button_chat": "Chatear",
+  "profile_button_unmatch": "Deshacer Match",
+  "profile_button_report": "Reportar",
+  "profile_button_block": "Bloquear",
+
+  "userProfile_noMatch": "Aún no hay match",
+  "userProfile_discover": "Descubrir",
+
+  "stories_title": "Historias",
+  "stories_create": "Crear Historia",
+  "stories_noStories": "No hay historias",
+  "stories_viewStory": "Ver historia",
+  "stories_expired": "Historia expirada",
+  "stories_viewers": "Visualizaciones",
+  "stories_deleteStory": "Eliminar historia",
+  "stories_confirmDelete": "¿Eliminar esta historia?",
+  "stories_uploading": "Subiendo historia...",
+  "stories_uploadSuccess": "Historia publicada",
+  "stories_uploadError": "Error al publicar historia",
+  "stories_addCaption": "Añadir descripción...",
+  "stories_noViewers": "Aún nadie ha visto tu historia",
+
+  "chat_title": "Chat",
+  "chat_typeMessage": "Escribe un mensaje...",
+  "chat_send": "Enviar",
+  "chat_noMessages": "Saluda a tu match! 👋",
+  "chat_blocked": "No puedes enviar mensajes a este usuario",
+  "chat_error": "Error al enviar mensaje",
+  "chat_messageSent": "Mensaje enviado",
+
+  "matches_title": "Matches",
+  "matches_noMatches": "Aún no tienes matches",
+  "matches_newMatch": "¡Nuevo Match!",
+  "matches_unmatch": "Deshacer match",
+  "matches_confirmUnmatch": "¿Deshacer match con {name}?",
+  "@matches_confirmUnmatch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+
+  "discovery_title": "Descubrir",
+  "discovery_noProfiles": "No hay más perfiles por ahora",
+  "discovery_like": "Me gusta",
+  "discovery_pass": "Pasar",
+  "discovery_superLike": "Super Like",
+  "discovery_rewind": "Deshacer",
+
+  "settings_title": "Configuración",
+  "settings_account": "Cuenta",
+  "settings_privacy": "Privacidad",
+  "settings_notifications": "Notificaciones",
+  "settings_blocked": "Bloqueados",
+  "settings_logout": "Cerrar sesión",
+  "settings_deleteAccount": "Eliminar cuenta",
+  "settings_confirmLogout": "¿Cerrar sesión?",
+  "settings_confirmDeleteAccount": "¿Eliminar tu cuenta permanentemente?",
+
+  "auth_signIn": "Iniciar sesión",
+  "auth_signUp": "Registrarse",
+  "auth_signOut": "Cerrar sesión",
+  "auth_email": "Correo electrónico",
+  "auth_password": "Contraseña",
+  "auth_forgotPassword": "¿Olvidaste tu contraseña?",
+  "auth_resetPassword": "Restablecer contraseña",
+  "auth_createAccount": "Crear cuenta",
+  "auth_alreadyHaveAccount": "¿Ya tienes cuenta?",
+
+  "error_network": "Error de conexión. Verifica tu internet.",
+  "error_unknown": "Ha ocurrido un error inesperado",
+  "error_tryAgain": "Inténtalo de nuevo",
+  "error_permissionDenied": "Permiso denegado",
+  "error_notFound": "No encontrado",
+  "error_serverError": "Error del servidor",
+
+  "empty_generic": "No hay nada aquí todavía",
+  "empty_createFirst": "¡Sé el primero en crear!",
+
+  "onboarding_welcome": "Bienvenido",
+  "onboarding_continue": "Continuar",
+  "onboarding_skip": "Omitir",
+  "onboarding_complete": "Completar",
+  "onboarding_stepPhoto": "Foto de perfil",
+  "onboarding_stepDetails": "Tus datos",
+  "onboarding_stepInterests": "Intereses",
+  "onboarding_stepLocation": "Ubicación",
+  "onboarding_stepDone": "¡Listo!",
+
+  "notifications_title": "Notificaciones",
+  "notifications_noNotifications": "No tienes notificaciones",
+  "notifications_newLike": "{name} le gustó tu publicación",
+  "@notifications_newLike": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications_newComment": "{name} comentó tu publicación",
+  "@notifications_newComment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications_newFollower": "{name} empezó a seguirte",
+  "@notifications_newFollower": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications_newMatch": "¡Nuevo match con {name}!",
+  "@notifications_newMatch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+}

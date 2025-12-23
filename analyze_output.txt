@@ -1,0 +1,22 @@
+﻿Analyzing 2 items...                                            
+
+   info - 'translate' is deprecated and shouldn't be used. Use translateByVector3, translateByVector4, or translateByDouble instead - lib\features\discovery\presentation\widgets\swipe_deck.dart:188:21 - deprecated_member_use
+
+flutter : 1 issue found. 
+(ran in 1.2s)
+En línea: 1 Carácter: 1
++ flutter analyze 
+lib/features/discovery 
+lib/features/swipes 2>&1 | 
+Out ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~
+    + CategoryInfo           
+   : NotSpecified: (1 issue  
+   found. (ran in 1.2s):St   
+ ring) [], RemoteExceptio    
+n
+    + FullyQualifiedErrorId  
+   : NativeCommandError
+ 

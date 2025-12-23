@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1031074074378",
+    "project_id": "swingerapp-2c87d",
+    "storage_bucket": "swingerapp-2c87d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1031074074378:android:92389223c7cb1e2e7fb4f3",
+        "android_client_info": {
+          "package_name": "com.example.swingerapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCNkChRdN370NSExlUZK5B37RG6NWAi8C4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

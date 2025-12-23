@@ -1,0 +1,253 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ============================================
+    // HELPER FUNCTIONS
+    // ============================================
+
+    // Check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if user is the owner
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    // Check if user profile exists and is complete
+    function hasCompleteProfile() {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isOnboardingComplete == true;
+    }
+
+    // Check if user is blocked by another user
+    function isBlockedBy(uid) {
+      return exists(/databases/$(database)/documents/blocks/$(uid + '_' + request.auth.uid));
+    }
+
+    // Check if user has blocked another user
+    function hasBlocked(uid) {
+      return exists(/databases/$(database)/documents/blocks/$(request.auth.uid + '_' + uid));
+    }
+
+    // Validate string length
+    function isValidStringLength(str, min, max) {
+      return str is string && str.size() >= min && str.size() <= max;
+    }
+
+    // Validate that resource data hasn't changed (for counter updates)
+    function onlyCountersChanged(allowedFields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedFields);
+    }
+
+    // ============================================
+    // USERS COLLECTION
+    // ============================================
+
+    match /users/{uid} {
+      // Anyone authenticated can read user profiles (for social features)
+      allow read: if isAuthenticated();
+
+      // Only the owner can create their profile
+      allow create: if isOwner(uid) &&
+                       request.resource.data.uid == uid &&
+                       request.resource.data.email is string &&
+                       request.resource.data.fullName is string &&
+                       request.resource.data.username is string &&
+                       isValidStringLength(request.resource.data.username, 3, 20) &&
+                       request.resource.data.birthDate is timestamp &&
+                       request.resource.data.createdAt is timestamp &&
+                       request.resource.data.isAdultVerified is bool &&
+                       request.resource.data.onboardingStep is string &&
+                       request.resource.data.isOnboardingComplete is bool &&
+                       request.resource.data.followersCount == 0 &&
+                       request.resource.data.followingCount == 0;
+
+      // Only the owner can update their profile
+      // Allow updates to specific fields only
+      allow update: if isOwner(uid) &&
+                       (
+                         // Profile updates
+                         (request.resource.data.diff(resource.data).affectedKeys()
+                           .hasOnly(['fullName', 'bio', 'photoUrl', 'onboardingStep',
+                                     'isOnboardingComplete', 'consents', 'updatedAt'])) ||
+                         // Counter updates (from follow/unfollow operations)
+                         onlyCountersChanged(['followersCount', 'followingCount'])
+                       );
+
+      // Only the owner can delete their profile
+      allow delete: if isOwner(uid);
+
+      // ============================================
+      // FOLLOWING SUBCOLLECTION
+      // ============================================
+
+      match /following/{targetUid} {
+        // Users can read their own following list
+        allow read: if isOwner(uid);
+
+        // Users can follow others (create edge)
+        allow create: if isOwner(uid) &&
+                         hasCompleteProfile() &&
+                         targetUid != request.auth.uid && // Can't follow yourself
+                         request.resource.data.createdAt is timestamp;
+
+        // Users can unfollow others (delete edge)
+        allow delete: if isOwner(uid);
+      }
+
+      // ============================================
+      // FOLLOWERS SUBCOLLECTION
+      // ============================================
+
+      match /followers/{followerUid} {
+        // Users can read their own followers list
+        allow read: if isOwner(uid);
+
+        // Followers edges are created by the follower's follow operation
+        // Only the follower can create this edge
+        allow create: if isOwner(followerUid) &&
+                         hasCompleteProfile() &&
+                         request.resource.data.createdAt is timestamp;
+
+        // Only the follower can delete this edge (unfollow)
+        allow delete: if isOwner(followerUid);
+      }
+    }
+
+    // ============================================
+    // POSTS COLLECTION
+    // ============================================
+
+    match /posts/{postId} {
+      // Anyone authenticated can read posts (for feed)
+      // But blocked content is filtered at app level
+      allow read: if isAuthenticated();
+
+      // Users can create posts
+      allow create: if hasCompleteProfile() &&
+                       request.resource.data.id == postId &&
+                       request.resource.data.authorId == request.auth.uid &&
+                       isValidStringLength(request.resource.data.content, 1, 5000) &&
+                       request.resource.data.mediaUrls is list &&
+                       request.resource.data.mediaUrls.size() <= 5 &&
+                       request.resource.data.createdAt is timestamp &&
+                       request.resource.data.likesCount == 0 &&
+                       request.resource.data.commentsCount == 0 &&
+                       request.resource.data.isReported == false &&
+                       request.resource.data.isModerated == false;
+
+      // Only the author can update their posts
+      // Allow updates to content and mediaUrls only
+      allow update: if (isOwner(resource.data.authorId) &&
+                       request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['content', 'mediaUrls', 'updatedAt'])) ||
+                       // Counter updates (from like/comment operations)
+                       onlyCountersChanged(['likesCount', 'commentsCount', 'isReported', 'isModerated']);
+
+      // Only the author can delete their posts
+      allow delete: if isOwner(resource.data.authorId);
+
+      // ============================================
+      // LIKES SUBCOLLECTION
+      // ============================================
+
+      match /likes/{likerId} {
+        // Anyone can read likes (for like counts and UI)
+        allow read: if isAuthenticated();
+
+        // Users can like posts
+        allow create: if isOwner(likerId) &&
+                         hasCompleteProfile() &&
+                         request.resource.data.createdAt is timestamp;
+
+        // Users can unlike posts (remove their like)
+        allow delete: if isOwner(likerId);
+      }
+
+      // ============================================
+      // COMMENTS SUBCOLLECTION
+      // ============================================
+
+      match /comments/{commentId} {
+        // Anyone authenticated can read comments
+        allow read: if isAuthenticated();
+
+        // Users can create comments
+        allow create: if hasCompleteProfile() &&
+                         request.resource.data.id == commentId &&
+                         request.resource.data.postId == postId &&
+                         request.resource.data.authorId == request.auth.uid &&
+                         isValidStringLength(request.resource.data.content, 1, 1000) &&
+                         request.resource.data.createdAt is timestamp &&
+                         request.resource.data.isReported == false &&
+                         request.resource.data.isModerated == false;
+
+        // Only the author can update their comments
+        allow update: if isOwner(resource.data.authorId) &&
+                         request.resource.data.diff(resource.data).affectedKeys()
+                           .hasOnly(['content', 'isReported', 'isModerated']);
+
+        // Only the author can delete their comments
+        allow delete: if isOwner(resource.data.authorId);
+      }
+    }
+
+    // ============================================
+    // BLOCKS COLLECTION
+    // ============================================
+
+    match /blocks/{blockId} {
+      // Users can only read their own blocks
+      allow read: if isAuthenticated() &&
+                     resource.data.blockerId == request.auth.uid;
+
+      // Users can block others
+      allow create: if isAuthenticated() &&
+                       request.resource.data.id == blockId &&
+                       request.resource.data.blockerId == request.auth.uid &&
+                       request.resource.data.blockedId is string &&
+                       request.resource.data.blockedId != request.auth.uid && // Can't block yourself
+                       request.resource.data.reason is string &&
+                       request.resource.data.createdAt is timestamp;
+
+      // Users can unblock others (delete block)
+      allow delete: if isAuthenticated() &&
+                       resource.data.blockerId == request.auth.uid;
+    }
+
+    // ============================================
+    // REPORTS COLLECTION
+    // ============================================
+
+    match /reports/{reportId} {
+      // Users can only read their own reports
+      // Moderators would need special permissions (handled via Admin SDK)
+      allow read: if isAuthenticated() &&
+                     resource.data.reporterId == request.auth.uid;
+
+      // Users can create reports
+      allow create: if hasCompleteProfile() &&
+                       request.resource.data.id == reportId &&
+                       request.resource.data.reporterId == request.auth.uid &&
+                       request.resource.data.reportedId is string &&
+                       request.resource.data.reportedId != request.auth.uid && // Can't report yourself
+                       request.resource.data.contentType in ['post', 'comment', 'profile'] &&
+                       request.resource.data.contentId is string &&
+                       request.resource.data.reason is string &&
+                       request.resource.data.createdAt is timestamp &&
+                       request.resource.data.status == 'pending';
+
+      // Only moderators can update reports (via Admin SDK)
+      // Regular users cannot update reports
+      allow update: if false;
+
+      // Users cannot delete reports
+      allow delete: if false;
+    }
+  }
+}

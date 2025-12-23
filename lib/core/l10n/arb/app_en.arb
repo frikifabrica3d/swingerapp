@@ -1,0 +1,193 @@
+{
+  "@@locale": "en",
+  
+  "appName": "SwingerApp",
+  "@appName": {
+    "description": "Application name"
+  },
+
+  "common_ok": "OK",
+  "common_cancel": "Cancel",
+  "common_save": "Save",
+  "common_delete": "Delete",
+  "common_edit": "Edit",
+  "common_close": "Close",
+  "common_retry": "Retry",
+  "common_loading": "Loading...",
+  "common_error": "Error",
+  "common_success": "Success",
+  "common_yes": "Yes",
+  "common_no": "No",
+  "common_continue": "Continue",
+  "common_back": "Back",
+
+  "profile_title": "Profile",
+  "profile_myProfile": "My Profile",
+  "profile_editProfile": "Edit Profile",
+  "profile_viewProfile": "View Profile",
+  "profile_bio": "Bio",
+  "profile_photos": "Photos",
+  "profile_noBio": "No bio",
+  "profile_noPhotos": "You have no photos yet",
+  "profile_addPhoto": "Add Photo",
+  "profile_changeAvatar": "Change Avatar",
+  "profile_deleteAvatar": "Delete Avatar",
+  "profile_maxPhotosReached": "Maximum 6 photos allowed",
+  "profile_photoUploading": "Uploading photo...",
+  "profile_photoDeleted": "Photo deleted",
+  "profile_photoUpdated": "Photo updated",
+  "profile_confirmDelete": "Delete this photo?",
+  "profile_confirmDeleteAvatar": "Delete your profile picture?",
+  "profile_deleteConfirmMessage": "This action cannot be undone",
+  "profile_avatarUpdated": "Avatar updated successfully",
+  "profile_setPrimary": "Set as primary",
+  "profile_primaryPhoto": "Primary photo",
+  "profile_reorderPhotos": "Reorder photos",
+  "profile_photoOptions": "Photo options",
+  
+  "profile_error_uploadFailed": "Failed to upload photo",
+  "profile_error_deleteFailed": "Failed to delete photo",
+  "profile_error_invalidImage": "Invalid image",
+  "profile_error_imageTooLarge": "Image is too large (max 5MB)",
+  "profile_error_permissionDenied": "Camera/gallery permission denied",
+  "profile_error_noImageSelected": "No image selected",
+  "profile_error_genericError": "Error processing photo",
+
+  "profile_pickImageSource": "Select source",
+  "profile_pickFromCamera": "Take photo",
+  "profile_pickFromGallery": "Choose from gallery",
+  "profile_permissions_camera": "We need access to your camera",
+  "profile_permissions_photos": "We need access to your photos",
+  "profile_permissions_openSettings": "Open Settings",
+
+  "profile_stats_followers": "Followers",
+  "profile_stats_following": "Following",
+  "profile_stats_posts": "Posts",
+
+  "profile_button_follow": "Follow",
+  "profile_button_following": "Following",
+  "profile_button_chat": "Chat",
+  "profile_button_unmatch": "Unmatch",
+  "profile_button_report": "Report",
+  "profile_button_block": "Block",
+
+  "userProfile_noMatch": "Not a match yet",
+  "userProfile_discover": "Discover",
+
+  "stories_title": "Stories",
+  "stories_create": "Create Story",
+  "stories_noStories": "No stories",
+  "stories_viewStory": "View story",
+  "stories_expired": "Story expired",
+  "stories_viewers": "Views",
+  "stories_deleteStory": "Delete story",
+  "stories_confirmDelete": "Delete this story?",
+  "stories_uploading": "Uploading story...",
+  "stories_uploadSuccess": "Story posted",
+  "stories_uploadError": "Error posting story",
+  "stories_addCaption": "Add caption...",
+  "stories_noViewers": "Nobody has viewed your story yet",
+
+  "chat_title": "Chat",
+  "chat_typeMessage": "Type a message...",
+  "chat_send": "Send",
+  "chat_noMessages": "Say hi to your match! 👋",
+  "chat_blocked": "You cannot send messages to this user",
+  "chat_error": "Error sending message",
+  "chat_messageSent": "Message sent",
+
+  "matches_title": "Matches",
+  "matches_noMatches": "You have no matches yet",
+  "matches_newMatch": "New Match!",
+  "matches_unmatch": "Unmatch",
+  "matches_confirmUnmatch": "Unmatch with {name}?",
+  "@matches_confirmUnmatch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+
+  "discovery_title": "Discover",
+  "discovery_noProfiles": "No more profiles for now",
+  "discovery_like": "Like",
+  "discovery_pass": "Pass",
+  "discovery_superLike": "Super Like",
+  "discovery_rewind": "Rewind",
+
+  "settings_title": "Settings",
+  "settings_account": "Account",
+  "settings_privacy": "Privacy",
+  "settings_notifications": "Notifications",
+  "settings_blocked": "Blocked",
+  "settings_logout": "Log out",
+  "settings_deleteAccount": "Delete account",
+  "settings_confirmLogout": "Log out?",
+  "settings_confirmDeleteAccount": "Permanently delete your account?",
+
+  "auth_signIn": "Sign in",
+  "auth_signUp": "Sign up",
+  "auth_signOut": "Sign out",
+  "auth_email": "Email",
+  "auth_password": "Password",
+  "auth_forgotPassword": "Forgot password?",
+  "auth_resetPassword": "Reset password",
+  "auth_createAccount": "Create account",
+  "auth_alreadyHaveAccount": "Already have an account?",
+
+  "error_network": "Connection error. Check your internet.",
+  "error_unknown": "An unexpected error occurred",
+  "error_tryAgain": "Try again",
+  "error_permissionDenied": "Permission denied",
+  "error_notFound": "Not found",
+  "error_serverError": "Server error",
+
+  "empty_generic": "Nothing here yet",
+  "empty_createFirst": "Be the first to create!",
+
+  "onboarding_welcome": "Welcome",
+  "onboarding_continue": "Continue",
+  "onboarding_skip": "Skip",
+  "onboarding_complete": "Complete",
+  "onboarding_stepPhoto": "Profile photo",
+  "onboarding_stepDetails": "Your details",
+  "onboarding_stepInterests": "Interests",
+  "onboarding_stepLocation": "Location",
+  "onboarding_stepDone": "Done!",
+
+  "notifications_title": "Notifications",
+  "notifications_noNotifications": "You have no notifications",
+  "notifications_newLike": "{name} liked your post",
+  "@notifications_newLike": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications_newComment": "{name} commented on your post",
+  "@notifications_newComment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications_newFollower": "{name} started following you",
+  "@notifications_newFollower": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications_newMatch": "New match with {name}!",
+  "@notifications_newMatch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+}

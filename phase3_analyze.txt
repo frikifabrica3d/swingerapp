@@ -1,0 +1,36 @@
+﻿Analyzing swingerapp...                                         
+
+   info - 'androidProvider' is deprecated and shouldn't be used. Use providerAndroid instead. This parameter will be removed in a future major release - lib\app\bootstrap\firebase_bootstrap.dart:98:9 - deprecated_member_use
+   info - 'appleProvider' is deprecated and shouldn't be used. Use providerApple instead. This parameter will be removed in a future major release - lib\app\bootstrap\firebase_bootstrap.dart:103:9 - deprecated_member_use
+   info - Dangling library doc comment - lib\app\di\providers.dart:1:1 - dangling_library_doc_comments
+   info - Angle brackets will be interpreted as HTML - lib\app\di\providers.dart:10:39 - unintended_html_in_doc_comment
+   info - Angle brackets will be interpreted as HTML - lib\app\router\app_router.dart:49:61 - unintended_html_in_doc_comment
+   info - Dangling library doc comment - lib\core\constants\onboarding_steps.dart:2:1 - dangling_library_doc_comments
+   info - Unnecessary use of multiple underscores - lib\features\feed\presentation\pages\home_feed_page.dart:111:28 - unnecessary_underscores
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\onboarding\presentation\pages\onboarding_done_page.dart:51:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\onboarding\presentation\widgets\onboarding_stepper.dart:149:46 - deprecated_member_use
+   info - Unnecessary use of multiple underscores - lib\features\profile\presentation\providers\my_profile_provider.dart:25:16 - unnecessary_underscores
+warning - Unused import: 'package:swingerapp/features/profile/domain/repositories/profile_repository.dart' - test\profile_photos_test.dart:26:8 - unused_import
+  error - The argument type 'Permission (where Permission is defined in C:\Users\Seijaku\Desktop\Programacion\swingerapp\swingerapp\test\profile_photos_test.dart)' can't be assigned to the parameter type 'Permission (where Permission is defined in C:\Users\Seijaku\AppData\Local\Pub\Cache\hosted\pub.dev\permission_handler_platform_interface-4.3.0\lib\src\permissions.dart)'.  - test\profile_photos_test.dart:548:23 - argument_type_not_assignable
+  error - The argument type 'Permission (where Permission is defined in C:\Users\Seijaku\Desktop\Programacion\swingerapp\swingerapp\test\profile_photos_test.dart)' can't be assigned to the parameter type 'Permission (where Permission is defined in C:\Users\Seijaku\AppData\Local\Pub\Cache\hosted\pub.dev\permission_handler_platform_interface-4.3.0\lib\src\permissions.dart)'.  - test\profile_photos_test.dart:560:23 - argument_type_not_assignable
+  error - The argument type 'Permission (where Permission is defined in C:\Users\Seijaku\Desktop\Programacion\swingerapp\swingerapp\test\profile_photos_test.dart)' can't be assigned to the parameter type 'Permission (where Permission is defined in C:\Users\Seijaku\AppData\Local\Pub\Cache\hosted\pub.dev\permission_handler_platform_interface-4.3.0\lib\src\permissions.dart)'.  - test\profile_photos_test.dart:572:23 - argument_type_not_assignable
+warning - Dead code - test\profile_photos_test.dart:761:42 - dead_code
+warning - Dead code - test\profile_photos_test.dart:761:55 - dead_code
+warning - Dead code - test\profile_photos_test.dart:772:51 - dead_code
+
+flutter : 17 issues found. 
+(ran in 4.7s)
+En línea: 1 Carácter: 1
++ flutter analyze 2>&1 | 
+Out-File -FilePath 
+phase3_analyze.txt -Encodin 
+...
++ ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo           
+   : NotSpecified: (17 issu  
+  es found. (ran in 4.7s):   
+ String) [], RemoteExcept    
+ion
+    + FullyQualifiedErrorId  
+   : NativeCommandError
+ 

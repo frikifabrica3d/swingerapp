@@ -1,0 +1,175 @@
+rules_version = '2';
+
+// ============================================================================
+// FIREBASE STORAGE SECURITY RULES - SwingerApp (PRODUCTION HARDENED)
+// ============================================================================
+// 
+// ESTRATEGIA: Público Controlado con validaciones estrictas
+// - Cualquiera autenticado puede LEER fotos (discovery)
+// - Solo el dueño puede ESCRIBIR/BORRAR sus propias fotos
+// - Validaciones estrictas de contenido (tipo, tamaño, contentType obligatorio)
+// - Rutas exactas para prevenir escrituras maliciosas
+//
+// ============================================================================
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // ========================================
+    // HELPER FUNCTIONS
+    // ========================================
+    
+    // Check if user is authenticated
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    // Check if authenticated user is the owner
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+    
+    // Validate contentType exists (required for security)
+    function hasContentType() {
+      return request.resource.contentType != null;
+    }
+    
+    // Validate file is an allowed image type
+    // Must have contentType AND be one of the allowed types
+    function isAllowedImageType() {
+      return hasContentType() && (
+        request.resource.contentType == 'image/jpeg' ||
+        request.resource.contentType == 'image/png' ||
+        request.resource.contentType == 'image/webp' ||
+        request.resource.contentType == 'image/heic' ||
+        request.resource.contentType == 'image/heif'
+      );
+    }
+    
+    // Validate file size (max 5MB = 5 * 1024 * 1024 bytes)
+    function isUnderMaxSize() {
+      return request.resource.size <= 5 * 1024 * 1024;
+    }
+    
+    // Combined upload validation - ALL conditions must pass
+    function isValidImageUpload() {
+      return hasContentType() && isAllowedImageType() && isUnderMaxSize();
+    }
+
+    // ========================================
+    // USER AVATAR (profile picture)
+    // Path: users/{uid}/profile/avatar.jpg
+    // Note: Overwrite is allowed (same filename always)
+    // ========================================
+    match /users/{uid}/profile/avatar.jpg {
+      // READ: Any authenticated user can view avatars (for discovery)
+      allow read: if isSignedIn();
+      
+      // WRITE: Only owner, must be valid image with all validations
+      allow write: if isOwner(uid) && isValidImageUpload();
+      
+      // DELETE: Only owner
+      allow delete: if isOwner(uid);
+    }
+
+    // ========================================
+    // USER PROFILE PHOTOS (grid)
+    // Path: users/{uid}/photos/{photoId}.jpg
+    // Note: photoId should be unique (UUID/timestamp) to prevent collisions
+    // ========================================
+    match /users/{uid}/photos/{photoId} {
+      // READ: Any authenticated user can view photos (for discovery)
+      allow read: if isSignedIn();
+      
+      // WRITE: Only owner, must be valid image
+      // Note: photoId uniqueness is enforced by client generating unique IDs
+      allow write: if isOwner(uid) && isValidImageUpload();
+      
+      // DELETE: Only owner
+      allow delete: if isOwner(uid);
+    }
+
+    // ========================================
+    // USER PRIVATE FILES (future)
+    // Path: users/{uid}/private/...
+    // Private files only the owner can access
+    // ========================================
+    match /users/{uid}/private/{allPaths=**} {
+      allow read: if isOwner(uid);
+      allow write: if isOwner(uid) && isValidImageUpload();
+      allow delete: if isOwner(uid);
+    }
+
+    // ========================================
+    // DEFAULT DENY
+    // All other paths are explicitly denied
+    // This catches any path not matched above
+    // ========================================
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
+// ============================================================================
+// DOCUMENTACIÓN DE ALTERNATIVAS
+// ============================================================================
+//
+// OPCIÓN 1: PRIVADO TOTAL
+// -----------------------
+// Cambiar las reglas de READ en avatar y photos a:
+//   allow read: if isOwner(uid);
+//
+// Ventajas:
+// - Máxima privacidad
+// - Usuarios solo ven sus propias fotos
+// - Ideal para desarrollo/testing
+//
+// Desventajas:
+// - Discovery no funciona (no ves fotos de otros)
+// - Necesitarías Cloud Functions para generar URLs firmadas temporales
+// - Más complejo de manejar
+//
+// ============================================================================
+// OPCIÓN 2: PÚBLICO CONTROLADO (IMPLEMENTADA)
+// -------------------------------------------
+// Cualquier usuario autenticado puede leer, solo dueño escribe
+//
+// Ventajas:
+// - Discovery funciona out-of-the-box
+// - UX fluida, fotos cargan sin problemas
+// - Download URLs funcionan directamente
+//
+// Desventajas:
+// - Fotos visibles a cualquier usuario autenticado
+// - Si alguien consigue una URL, podría compartirla
+//
+// Mitigaciones:
+// - Usar App Check para validar que solo tu app puede hacer requests
+// - Las URLs son largas y con tokens, difíciles de adivinar
+// - Solo usuarios autenticados tienen acceso
+//
+// ============================================================================
+// RECOMENDACIONES ADICIONALES
+// ============================================================================
+//
+// 1. APP CHECK (Producción):
+//    - Habilitar App Check en Firebase Console
+//    - Configurar attestation providers (SafetyNet/DeviceCheck)
+//    - Añadir: request.appCheck != null en las funciones de validación
+//
+// 2. CACHING:
+//    - Firebase Storage soporta cache headers automáticos
+//    - Usar CachedNetworkImage en Flutter para cache local
+//    - Download URLs incluyen token, cambia si re-subes
+//
+// 3. DOWNLOAD URL vs GS PATH:
+//    - Download URL: directamente usable en Image.network
+//    - gs:// path: requiere getDownloadURL() cada vez
+//    - Recomendación: guardar downloadUrl en Firestore para rendimiento
+//
+// 4. CONTENT TYPE:
+//    - Siempre enviar contentType en metadata
+//    - Las reglas rechazan uploads sin contentType válido
+//
+// ============================================================================

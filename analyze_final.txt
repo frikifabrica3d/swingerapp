@@ -1,0 +1,32 @@
+﻿Analyzing swingerapp...                                         
+
+   info - 'androidProvider' is deprecated and shouldn't be used. Use providerAndroid instead. This parameter will be removed in a future major release - lib\app\bootstrap\firebase_bootstrap.dart:98:9 - deprecated_member_use
+   info - 'appleProvider' is deprecated and shouldn't be used. Use providerApple instead. This parameter will be removed in a future major release - lib\app\bootstrap\firebase_bootstrap.dart:103:9 - deprecated_member_use
+   info - Dangling library doc comment - lib\app\di\providers.dart:1:1 - dangling_library_doc_comments
+   info - Angle brackets will be interpreted as HTML - lib\app\di\providers.dart:10:39 - unintended_html_in_doc_comment
+   info - Angle brackets will be interpreted as HTML - lib\app\router\app_router.dart:49:61 - unintended_html_in_doc_comment
+   info - Dangling library doc comment - lib\core\constants\onboarding_steps.dart:2:1 - dangling_library_doc_comments
+   info - Unnecessary use of multiple underscores - lib\features\feed\presentation\pages\home_feed_page.dart:111:28 - unnecessary_underscores
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\onboarding\presentation\pages\onboarding_done_page.dart:51:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\onboarding\presentation\widgets\onboarding_stepper.dart:149:46 - deprecated_member_use
+   info - Unnecessary use of multiple underscores - lib\features\profile\presentation\providers\my_profile_provider.dart:25:16 - unnecessary_underscores
+warning - Dead code - test\profile_photos_test.dart:758:42 - dead_code
+warning - Dead code - test\profile_photos_test.dart:758:55 - dead_code
+warning - Dead code - test\profile_photos_test.dart:769:51 - dead_code
+
+flutter : 13 issues found. 
+(ran in 3.1s)
+En línea: 1 Carácter: 1
++ flutter analyze 2>&1 | 
+Out-File -FilePath 
+analyze_final.txt -Encoding 
+...
++ ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo           
+   : NotSpecified: (13 issu  
+  es found. (ran in 3.1s):   
+ String) [], RemoteExcept    
+ion
+    + FullyQualifiedErrorId  
+   : NativeCommandError
+ 
